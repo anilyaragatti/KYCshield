@@ -1,6 +1,6 @@
 const express = require('express');
 const { rateLimit } = require('express-rate-limit');
-const { basicAuth, validateInvite } = require('../middleware');
+const { requireOfficer, validateInvite } = require('../middleware');
 const ExpressError = require('../utils/ExpressError');
 const wrapAsync = require('../utils/wrapAsync');
 const inviteController = require('../controllers/invites');
@@ -22,7 +22,7 @@ const validationLimiter = rateLimit({
 });
 
 router.route('/')
-  .post(basicAuth, inviteLimiter, validateInvite, wrapAsync(inviteController.create));
+  .post(requireOfficer, inviteLimiter, validateInvite, wrapAsync(inviteController.create));
 router.route('/:token/validate')
   .get(validationLimiter, wrapAsync(inviteController.validateToken));
 

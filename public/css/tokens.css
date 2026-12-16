@@ -1,0 +1,76 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+:root {
+  color-scheme: dark;
+  --canvas: #0D0F14;
+  --canvas-raised: #12151D;
+  --surface: rgba(22, 26, 38, .72);
+  --surface-raised: rgba(30, 35, 50, .70);
+  --surface-soft: rgba(18, 22, 33, .62);
+  --surface-solid: #171B27;
+  --line: rgba(222, 232, 255, .095);
+  --line-strong: rgba(222, 232, 255, .16);
+  --text: #F1F5F9;
+  --text-soft: #C0CAD8;
+  --muted: #9AA5B8;
+  --subtle: #68758B;
+  --blue: #4285F4;
+  --blue-light: #60A5FA;
+  --violet: #7C6FF7;
+  --purple: #A855F7;
+  --blue-wash: rgba(66, 133, 244, .14);
+  --violet-wash: rgba(124, 111, 247, .14);
+  --safe: #34D399;
+  --safe-wash: rgba(52, 211, 153, .12);
+  --warning: #FBBF24;
+  --warning-wash: rgba(251, 191, 36, .12);
+  --danger: #FB7185;
+  --danger-wash: rgba(251, 113, 133, .12);
+  --info: #7DD3FC;
+  --shadow-deep: 0 24px 60px rgba(0, 0, 0, .55), 0 5px 20px rgba(0, 0, 0, .25);
+  --shadow-panel: 0 20px 55px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255,255,255,.14);
+  --shadow-small: 0 9px 25px rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255,255,255,.08);
+  --focus-ring: 0 0 0 3px rgba(96,165,250,.23);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 18px;
+  --space-5: 26px;
+  --space-6: 36px;
+  --space-7: 50px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 23px;
+  --radius-xl: 31px;
+  --radius-pill: 999px;
+  --topbar-height: 68px;
+  --font-ui: Inter, "Segoe UI", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, monospace;
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --fast: 140ms;
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #F0F3FA;
+  --canvas-raised: #E6EBF5;
+  --surface: rgba(255,255,255,.79);
+  --surface-raised: rgba(255,255,255,.92);
+  --surface-soft: rgba(237,242,251,.82);
+  --surface-solid: #F9FBFF;
+  --line: rgba(35, 51, 78, .11);
+  --line-strong: rgba(35, 51, 78, .18);
+  --text: #151B2A;
+  --text-soft: #334158;
+  --muted: #55647A;
+  --subtle: #78859A;
+  --blue-wash: rgba(66,133,244,.10);
+  --violet-wash: rgba(124,111,247,.10);
+  --safe-wash: rgba(16,185,129,.10);
+  --warning-wash: rgba(217,145,12,.11);
+  --danger-wash: rgba(225,55,87,.09);
+  --shadow-deep: 0 24px 60px rgba(37,53,82,.13), 0 5px 20px rgba(37,53,82,.07);
+  --shadow-panel: 0 18px 45px rgba(37,53,82,.10), inset 0 1px 0 rgba(255,255,255,.95);
+  --shadow-small: 0 8px 24px rgba(37,53,82,.09), inset 0 1px 0 rgba(255,255,255,.9);
+}

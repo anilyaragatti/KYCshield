@@ -33,6 +33,24 @@ const feedbackNote = document.querySelector('#feedback-note');
 const feedbackMessage = document.querySelector('#feedback-message');
 const remoteVideo = document.querySelector('#remote-video');
 const localVideo = document.querySelector('#local-video');
+const copyRoomButton = document.querySelector('#copy-room-id-btn');
+
+copyRoomButton?.addEventListener('click', async () => {
+  const originalLabel = copyRoomButton.textContent;
+  try {
+    await navigator.clipboard.writeText(roomId);
+    copyRoomButton.textContent = 'Copied';
+    copyRoomButton.setAttribute('aria-label', 'Room ID copied');
+  } catch (_error) {
+    copyRoomButton.textContent = 'Copy unavailable';
+    copyRoomButton.setAttribute('aria-label', 'Could not copy room ID');
+  } finally {
+    window.setTimeout(() => {
+      copyRoomButton.textContent = originalLabel;
+      copyRoomButton.setAttribute('aria-label', 'Copy room ID');
+    }, 1500);
+  }
+});
 
 let manuallyEnded = false;
 let timerStartedAt = null;
@@ -191,6 +209,7 @@ function updateGauge(risk, label) {
   riskGaugeArc.setAttribute('class', `risk-gauge-arc ${String(label || '').toLowerCase()}`);
   const labels = { Low: 'LOW RISK', Medium: 'MEDIUM RISK', High: 'HIGH RISK' };
   riskLabel.textContent = labels[label] || 'Waiting for data';
+  riskLabel.dataset.risk = labels[label] ? label : '';
 }
 
 function resetDetectionDisplay() {

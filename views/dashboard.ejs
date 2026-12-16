@@ -1,38 +1,27 @@
 <% layout('/layout/boilerplate') -%>
-<main class="analyst-page dashboard-page">
-  <header class="analyst-heading">
-    <div><p class="eyebrow">ANALYST WORKSPACE</p><h1>Session dashboard</h1><p class="intro">Review verification outcomes, risk signals, and analyst feedback.</p></div>
-    <a class="button button-secondary" href="/api/dashboard/feedback.csv">Download feedback CSV</a>
-  </header>
-  <section id="stats-tiles" class="stats-tiles" aria-label="Session statistics">
-    <article class="card stat-tile"><span>Total sessions</span><strong id="stat-total">--</strong></article>
-    <article class="card stat-tile"><span>High risk</span><strong id="stat-high-risk">--</strong></article>
-    <article class="card stat-tile"><span>Rejected</span><strong id="stat-rejected">--</strong></article>
-    <article class="card stat-tile"><span>Avg peak risk</span><strong id="stat-average-risk">--</strong></article>
+<main class="page-shell analytics-page">
+  <header class="page-heading"><div><p class="eyebrow"><span>OPERATIONS</span><i>/</i> ANALYTICS</p><h1>Session intelligence</h1><p class="page-subtitle">A live overview of verification volume, risk and decisions.</p></div><a class="button button-soft" href="/api/dashboard/feedback.csv"><span aria-hidden="true">↓</span> Export feedback</a></header>
+  <section id="stats-tiles" class="stats-grid" aria-label="Session statistics">
+    <article class="stat-card stat-total"><span class="stat-top"><i>01</i> ACTIVITY</span><span class="stat-label">Total sessions</span><strong id="stat-total">--</strong><small>Recorded rooms</small><span class="stat-glow" aria-hidden="true"></span></article>
+    <article class="stat-card stat-risk"><span class="stat-top"><i>02</i> RISK</span><span class="stat-label">High risk</span><strong id="stat-high-risk">--</strong><small>High final label</small><span class="stat-glow" aria-hidden="true"></span></article>
+    <article class="stat-card stat-decision"><span class="stat-top"><i>03</i> DECISIONS</span><span class="stat-label">Rejected</span><strong id="stat-rejected">--</strong><small>Rejected sessions</small><span class="stat-glow" aria-hidden="true"></span></article>
+    <article class="stat-card stat-average"><span class="stat-top"><i>04</i> SIGNAL</span><span class="stat-label">Average peak</span><strong id="stat-average-risk">--</strong><small>Peak risk score</small><span class="stat-glow" aria-hidden="true"></span></article>
   </section>
-  <section class="card analyst-table-card">
-    <div class="analyst-toolbar">
-      <div><p class="eyebrow">VERIFICATION RECORDS</p><h2>Sessions</h2></div>
-      <div class="dashboard-filters">
-        <label for="filter-label">Risk label
-          <select id="filter-label"><option value="all">All</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
-        </label>
-        <label for="filter-decision">Decision
-          <select id="filter-decision"><option value="all">All</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="pending">Pending</option></select>
-        </label>
-      </div>
-    </div>
-    <p id="dashboard-message" class="analyst-message" role="status" aria-live="polite"></p>
-    <div class="table-scroll">
-      <table id="sessions-table" class="sessions-table">
-        <thead><tr><th>Session</th><th>Started</th><th>Duration</th><th>Peak risk</th><th>Virtual camera</th><th>Liveness</th><th>Decision</th><th>Feedback</th><th>Review</th></tr></thead>
-        <tbody id="sessions-table-body"><tr><td colspan="9" class="empty-table">Loading sessions…</td></tr></tbody>
-      </table>
-    </div>
-    <footer class="table-pagination">
-      <span id="page-indicator">Page 1</span>
-      <div><button id="previous-page-btn" class="button button-secondary" type="button" disabled>Previous</button><button id="next-page-btn" class="button button-secondary" type="button" disabled>Next</button></div>
-    </footer>
+  <section class="queue-panel panel"><div class="queue-intro"><p class="eyebrow">REVIEW QUEUE</p><h2>What needs attention?</h2><p>Jump directly to a focused set of sessions.</p></div><div class="queue-shortcuts"><button class="queue-shortcut queue-filter" type="button" data-decision-filter="pending"><span class="queue-symbol pending-indicator">◷</span><span><small>AWAITING REVIEW</small><strong>Pending decisions</strong></span><b id="stat-pending">--</b><i aria-hidden="true">→</i></button><button class="queue-shortcut queue-filter" type="button" data-risk-filter="high"><span class="queue-symbol risk-indicator">◇</span><span><small>PRIORITY QUEUE</small><strong>High-risk sessions</strong></span><b id="queue-high-risk">--</b><i aria-hidden="true">→</i></button></div></section>
+  <section class="records-panel panel">
+    <header class="records-heading"><div><p class="eyebrow">SESSION ARCHIVE</p><h2>Verification history</h2><p>Select a row to inspect its complete audit details.</p></div><div class="record-filters"><label for="filter-label">Risk<select id="filter-label"><option value="all">All labels</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label><label for="filter-decision">Decision<select id="filter-decision"><option value="all">All decisions</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="pending">Pending</option></select></label></div></header>
+    <p id="dashboard-message" class="dashboard-feedback" role="status" aria-live="polite"></p>
+    <div class="table-viewport"><table id="sessions-table" class="records-table"><thead><tr><th>SESSION</th><th>STARTED</th><th>DURATION</th><th>PEAK RISK</th><th>VIRTUAL CAMERA</th><th>LIVENESS</th><th>DECISION</th><th>FEEDBACK</th><th>RECORD</th></tr></thead><tbody id="sessions-table-body"><tr><td colspan="9" class="empty-table">Loading sessions…</td></tr></tbody></table></div>
+    <footer class="table-pager"><span id="page-indicator">Page 1</span><div><button id="previous-page-btn" class="button button-soft" type="button" disabled>Previous</button><button id="next-page-btn" class="button button-soft" type="button" disabled>Next</button></div></footer>
   </section>
+  <div id="session-drawer" class="inspector-overlay" hidden><button class="inspector-backdrop" type="button" data-close-drawer aria-label="Close session details"></button><aside class="inspector-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1">
+    <header class="inspector-head"><div><p class="eyebrow">AUDIT INSPECTOR</p><h2 id="drawer-title">Session detail</h2><p id="drawer-room-id" class="inspector-room">—</p></div><button class="drawer-close" type="button" data-close-drawer aria-label="Close details">×</button></header><p id="drawer-message" class="inspector-message" role="status" aria-live="polite">Loading session details…</p>
+    <section class="inspector-metrics"><div><span>Peak risk</span><strong id="drawer-peak-risk">—</strong></div><div><span>Average</span><strong id="drawer-average-risk">—</strong></div><div><span>Decision</span><strong id="drawer-decision">—</strong></div><div><span>Final label</span><strong id="drawer-risk-label">—</strong></div></section>
+    <section class="inspector-section"><p class="eyebrow">SESSION TIMING</p><dl class="inspector-facts"><div><dt>Started</dt><dd id="drawer-started">—</dd></div><div><dt>Ended</dt><dd id="drawer-ended">—</dd></div><div><dt>Duration</dt><dd id="drawer-duration">—</dd></div><div><dt>Samples</dt><dd id="drawer-score-count">—</dd></div></dl></section>
+    <section class="inspector-section"><p class="eyebrow">DEVICE &amp; LIVENESS</p><dl class="inspector-facts"><div><dt>Virtual camera</dt><dd id="drawer-camera">—</dd></div><div><dt>Challenges</dt><dd id="drawer-challenges">—</dd></div></dl></section>
+    <section class="inspector-section"><p class="eyebrow">RISK SIGNALS</p><ul id="drawer-reasons" class="inspector-list"><li>Loading signals…</li></ul></section>
+    <section class="inspector-section"><p class="eyebrow">ANALYST FEEDBACK</p><p id="drawer-feedback" class="inspector-note">—</p></section>
+    <footer class="inspector-actions"><a id="drawer-full-record" class="button button-primary" href="#">Open full session <span aria-hidden="true">↗</span></a><a id="drawer-report" class="button button-soft" href="#">Download PDF report</a></footer>
+  </aside></div>
 </main>
 <script src="/js/dashboard.js" defer></script>

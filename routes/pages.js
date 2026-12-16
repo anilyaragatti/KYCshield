@@ -1,14 +1,14 @@
 const express = require('express');
-const { basicAuth, validateRoomId } = require('../middleware');
+const { requireOfficer, validateRoomId } = require('../middleware');
 const pageController = require('../controllers/pages');
 
 const router = express.Router();
 
 router.route('/')
-  .get(basicAuth, pageController.verifier);
+  .get(requireOfficer, pageController.verifier);
 router.route('/join/:token')
   .get(pageController.join);
 router.route('/room/:roomId')
-  .get(basicAuth, validateRoomId, pageController.room);
+  .get(requireOfficer, validateRoomId, pageController.room);
 
 module.exports = router;

@@ -1,28 +1,15 @@
 <% layout('/layout/boilerplate') -%>
-<main class="dashboard">
-  <section class="card invite-card">
-    <p class="eyebrow">IDENTITY VERIFICATION</p>
-    <h1>Start a verification call</h1>
-    <p class="intro">Send a secure link to your customer to begin a video identity check.</p>
-    <form id="invite-form" novalidate>
-      <label for="contact-input">Customer email or phone</label>
-      <div class="input-row">
-        <input id="contact-input" name="contact" type="text" autocomplete="email" placeholder="name@example.com or +1 555 123 4567" required>
-        <button id="send-btn" class="button button-primary" type="submit">Send invite</button>
-      </div>
-      <p id="form-message" class="message" role="status" aria-live="polite"></p>
-    </form>
-    <div id="invite-result" class="invite-result" hidden>
-      <label for="invite-link">Share this secure link</label>
-      <div class="link-box"><a id="invite-link" href="#" target="_blank" rel="noopener"></a><button id="copy-btn" class="button button-secondary" type="button">Copy</button></div>
-      <a id="whatsapp-link" class="whatsapp-link" href="#" target="_blank" rel="noopener" hidden>Send via WhatsApp</a>
-      <p class="expiry-note">Expires in 15 minutes</p>
-      <a id="open-room-btn" class="button button-primary room-button" href="#">Open my room</a>
-    </div>
-  </section>
-  <aside class="card sessions-card">
-    <div class="section-heading"><div><p class="eyebrow">ACTIVITY</p><h2>Recent sessions</h2></div><span class="live-dot" aria-label="Live"></span></div>
-    <div id="sessions-list" class="sessions-list" aria-live="polite"><p class="empty-state">Loading sessions…</p></div>
-  </aside>
+<main class="page-shell verifier-page">
+  <header class="page-heading"><div><p class="eyebrow"><span>OPERATIONS</span><i>/</i> VERIFICATION</p><h1>Good day, officer.</h1><p class="page-subtitle">Create a private room and guide your customer through a live identity check.</p></div><div class="heading-status"><span class="status-orb"></span><div><strong>Workspace online</strong><small>Ready for a secure call</small></div></div></header>
+  <div class="verifier-grid">
+    <section class="panel invite-panel" aria-labelledby="invite-title">
+      <header class="panel-heading"><div class="panel-icon invite-icon" aria-hidden="true">↗</div><div><p class="eyebrow">NEW VERIFICATION</p><h2 id="invite-title">Start a customer session</h2></div><span class="heading-index">01</span></header>
+      <p class="panel-description">Send a one-time link to the customer. It expires 15 minutes after it is created.</p>
+      <form id="invite-form" class="invite-form" novalidate><label for="contact-input">Customer email or phone</label><div class="invite-field-row"><input id="contact-input" name="contact" type="text" autocomplete="email" placeholder="name@bank.com or +1 555 123 4567" required><button id="send-btn" class="button button-primary" type="submit"><span>Send invite</span><span aria-hidden="true">↗</span></button></div><p class="field-hint">The invite is private and can only be used once.</p><p id="form-message" class="message" role="status" aria-live="polite"></p></form>
+      <section id="invite-result" class="invite-result" hidden><div class="result-topline"><div><p class="eyebrow">INVITE CREATED</p><h3>Share with your customer</h3></div><span class="live-badge"><i></i> ACTIVE</span></div><div class="share-control"><a id="invite-link" href="#" target="_blank" rel="noopener"></a><button id="copy-btn" class="button button-soft" type="button">Copy</button></div><a id="whatsapp-link" class="whatsapp-action" href="#" target="_blank" rel="noopener" hidden>Send via WhatsApp <span aria-hidden="true">↗</span></a><div class="result-bottom"><p class="expiry-caption"><span aria-hidden="true">◷</span> Expires in 15 minutes</p><a id="open-room-btn" class="button button-primary" href="#">Open my room <span aria-hidden="true">↗</span></a></div></section>
+      <div class="privacy-strip"><span class="privacy-symbol" aria-hidden="true">◇</span><span><strong>Privacy by design</strong><small>Raw audio and video are never saved.</small></span></div>
+    </section>
+    <aside class="panel recent-panel" aria-labelledby="recent-title"><header class="panel-heading"><div class="panel-icon activity-icon" aria-hidden="true">◷</div><div><p class="eyebrow">ROOM ACTIVITY</p><h2 id="recent-title">Recent sessions</h2></div><span class="live-badge"><i></i> LIVE</span></header><p class="panel-description">The latest rooms created in this workspace.</p><div id="sessions-list" class="session-feed" aria-live="polite"><p class="empty-state">Loading sessions…</p></div><a class="text-link panel-link" href="/dashboard">Explore analytics <span aria-hidden="true">→</span></a></aside>
+  </div>
 </main>
 <script src="/js/verifier.js" defer></script>

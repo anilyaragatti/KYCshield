@@ -1,0 +1,13 @@
+<% layout('/layout/boilerplate') -%>
+<main class="login-page">
+  <section class="login-panel panel" aria-labelledby="login-title">
+    <div class="login-brand"><span class="brand-symbol" aria-hidden="true"><span></span></span><span>KYCShield <small>OFFICER PORTAL</small></span></div>
+    <p class="eyebrow">SECURE WORKSPACE ACCESS</p><h1 id="login-title">Welcome back.</h1><p class="login-intro">Sign in with your officer credentials to review live sessions and risk signals.</p>
+    <% if (setupRequired) { %><div class="login-alert login-alert-warning" role="alert">Sign-in is not configured. Add <code>DASHBOARD_USER</code> and <code>DASHBOARD_PASS</code> to the root <code>.env</code>, then restart KYCShield.</div><% } %>
+    <% if (error) { %><div class="login-alert login-alert-error" role="alert"><%= error %></div><% } %>
+    <% if (loggedOut) { %><div class="login-alert login-alert-success" role="status">You have been signed out.</div><% } %>
+    <form id="officer-login-form" class="officer-login-form" method="post" action="/login"><input type="hidden" name="next" value="<%= nextPath %>"><label for="officer-username">Officer username</label><input id="officer-username" name="username" type="text" autocomplete="username" maxlength="256" required <%= setupRequired ? 'disabled' : '' %>><label for="officer-password">Password</label><input id="officer-password" name="password" type="password" autocomplete="current-password" maxlength="1024" required <%= setupRequired ? 'disabled' : '' %>><button class="button button-primary login-submit" type="submit" <%= setupRequired ? 'disabled' : '' %>>Sign in to KYCShield <span aria-hidden="true">↗</span></button></form>
+    <footer class="login-footnote"><span class="status-orb"></span> Protected officer workspace</footer>
+  </section>
+  <aside class="login-visual"><div class="login-visual-grid" aria-hidden="true"></div><span class="login-orbit login-orbit-a" aria-hidden="true"></span><span class="login-orbit login-orbit-b" aria-hidden="true"></span><div class="login-visual-copy"><p class="eyebrow">IDENTITY RISK OPERATIONS</p><h2>See the signal.<br>Make the call.</h2><p>One secure workspace for live video verification and informed human review.</p><div class="login-visual-foot"><span class="status-orb"></span> KYCShield live console</div></div></aside>
+</main>

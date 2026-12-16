@@ -1,15 +1,24 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#16233B">
-  <title><%= typeof title !== 'undefined' && title ? title : 'KYCShield' %> | KYCShield</title>
+  <meta name="theme-color" content="#0d0f14">
+  <meta name="color-scheme" content="dark light">
+  <title>
+    <%= typeof title !=='undefined' && title ? title : 'KYCShield' %> | KYCShield
+  </title>
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/style.css">
 </head>
-<body>
-  <%- include('../includes/navbar') %>
-  <main class="page-content"><%- body %></main>
-  <%- include('../includes/footer') %>
+
+<body
+  class="<%= typeof title !== 'undefined' && title === 'Video identity check' ? 'customer-shell' : (typeof title !== 'undefined' && title === 'Officer sign in' ? 'officer-login-shell' : 'app-shell') %>">
+  <%- include('../includes/navbar', { customerMode: typeof title !=='undefined' && title==='Video identity check' }) %>
+    <div class="page-content"><%- body %></div>
+    <%- include('../includes/footer') %>
 </body>
+
 </html>

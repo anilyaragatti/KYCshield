@@ -6,12 +6,14 @@ const mongoose = require('mongoose');
 const engine = require('ejs-mate');
 const ExpressError = require('./utils/ExpressError');
 const inviteRoutes = require('./routes/invites');
+const authRoutes = require('./routes/auth');
 const pageRoutes = require('./routes/pages');
 const sessionRoutes = require('./routes/sessions');
 const dashboardRoutes = require('./routes/dashboard');
 const { initializeSockets } = require('./server/socket');
 const { securityHeaders } = require('./middleware');
 const { initializeVerifierTokenSecret } = require('./utils/verifierToken');
+const { initializeOfficerSessionSecret } = require('./utils/officerSession');
 
 const app = express();
 const server = http.createServer(app);
@@ -32,7 +34,7 @@ function validateStartupSecurity() {
     process.exit(1);
   }
   if (credentialsMissing) {
-    console.warn('KYCShield warning: verifier and analyst routes are unprotected on localhost because DASHBOARD_USER and/or DASHBOARD_PASS is unset.');
+    console.warn('KYCShield warning: officer sign-in is unavailable until DASHBOARD_USER and DASHBOARD_PASS are set in .env.');
   }
 }
 
@@ -41,8 +43,10 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(securityHeaders);
 app.use(express.json({ limit: '10kb' }));
+app.use(express.urlencoded({ extended: false, limit: '10kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
+app.use('/', authRoutes);
 app.use('/', pageRoutes);
 app.use('/api/invites', inviteRoutes);
 app.use('/api/sessions', sessionRoutes);
@@ -63,6 +67,7 @@ initializeSockets(server);
 async function start() {
   validateStartupSecurity();
   initializeVerifierTokenSecret();
+  initializeOfficerSessionSecret();
   const MONGO_URL = process.env.MONGO_URL || 'mongodb://127.0.0.1:27017/kycshield';
   await mongoose.connect(MONGO_URL);
   server.listen(PORT, () => console.log(`KYCShield listening on port ${PORT}`));

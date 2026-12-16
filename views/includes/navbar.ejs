@@ -1,4 +1,10 @@
 <header class="topbar">
-  <a class="brand" href="/" aria-label="KYCShield home"><span class="shield" aria-hidden="true"></span><span>KYCShield</span></a>
-  <nav class="topbar-nav" aria-label="Main navigation"><a href="/">Verifier console</a><a href="/dashboard">Analyst dashboard</a></nav>
+  <div class="topbar-inner">
+    <a class="brand" href="/" aria-label="KYCShield home"><span class="brand-symbol" aria-hidden="true"><span></span></span><span class="brand-copy"><strong>KYCShield</strong><small>IDENTITY ASSURANCE</small></span></a>
+    <% if (!customerMode && !(typeof title !== 'undefined' && title === 'Officer sign in')) { %><nav class="main-nav" aria-label="Main navigation"><a href="/" class="nav-link"><span aria-hidden="true">◉</span> Verification</a><a href="/dashboard" class="nav-link"><span aria-hidden="true">▥</span> Analytics</a></nav><% } %>
+    <div class="topbar-actions">
+      <% if (!customerMode && !(typeof title !== 'undefined' && title === 'Officer sign in')) { %><span class="system-presence"><i></i><span>System ready</span></span><form class="logout-form" method="post" action="/logout"><button class="logout-button" type="submit">Sign out</button></form><% } else if (customerMode) { %><span class="system-presence"><i></i><span>Private session</span></span><% } %>
+      <button id="theme-toggle" class="theme-switch" type="button" aria-label="Switch to light mode" aria-pressed="false"><span class="theme-switch-icon theme-toggle-icon" aria-hidden="true">◐</span><span class="theme-toggle-label">LIGHT</span></button>
+    </div>
+  </div>
 </header>

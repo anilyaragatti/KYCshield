@@ -5,6 +5,9 @@ const decisionFilter = document.querySelector('#filter-decision');
 const previousButton = document.querySelector('#previous-page-btn');
 const nextButton = document.querySelector('#next-page-btn');
 const pageIndicator = document.querySelector('#page-indicator');
+const sessionDrawer = document.querySelector('#session-drawer');
+const drawerMessage = document.querySelector('#drawer-message');
+let drawerReturnFocus = null;
 
 let currentPage = 1;
 let totalPages = 1;
@@ -80,6 +83,7 @@ function makeSessionRow(session) {
   link.className = 'table-view-link';
   link.href = `/dashboard/sessions/${encodeURIComponent(session.roomId)}`;
   link.textContent = 'View';
+  link.setAttribute('aria-haspopup', 'dialog');
   row.append(makeCell(link));
   return row;
 }
@@ -93,9 +97,83 @@ async function loadStats() {
     document.querySelector('#stat-high-risk').textContent = String(stats.highRisk ?? 0);
     document.querySelector('#stat-rejected').textContent = String(stats.rejected ?? 0);
     document.querySelector('#stat-average-risk').textContent = stats.avgPeakRisk == null ? '—' : `${Math.round(stats.avgPeakRisk)}`;
+    document.querySelector('#stat-pending').textContent = String(stats.byDecision?.pending ?? 0);
+    document.querySelector('#queue-high-risk').textContent = String(stats.highRisk ?? 0);
   } catch (_error) {
     dashboardMessage.textContent = 'Could not load dashboard statistics. Refresh to try again.';
   }
+}
+
+function setDrawerText(id, value) {
+  const element = document.getElementById(id);
+  if (element) element.textContent = value == null || value === '' ? '—' : String(value);
+}
+
+function formatRisk(value) {
+  return Number.isFinite(value) ? `${Math.round(value)}` : '—';
+}
+
+async function openSessionDrawer(roomId, trigger) {
+  if (!sessionDrawer || !roomId) return;
+  drawerReturnFocus = trigger;
+  sessionDrawer.hidden = false;
+  document.body.classList.add('drawer-open');
+  drawerMessage.textContent = 'Loading session details…';
+  sessionDrawer.querySelector('.drawer-close')?.focus();
+  try {
+    const response = await fetch(`/api/dashboard/sessions/${encodeURIComponent(roomId)}`, { headers: { Accept: 'application/json' } });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Session details are unavailable.');
+    const session = data.session || {};
+    const summary = data.summary || {};
+    setDrawerText('drawer-room-id', session.roomId || roomId);
+    setDrawerText('drawer-peak-risk', formatRisk(summary.peakRisk));
+    setDrawerText('drawer-average-risk', formatRisk(summary.avgRisk));
+    setDrawerText('drawer-decision', session.decision || 'pending');
+    setDrawerText('drawer-risk-label', summary.finalLabel || 'Waiting for data');
+    setDrawerText('drawer-started', formatDate(session.startedAt || session.createdAt));
+    setDrawerText('drawer-ended', formatDate(session.endedAt));
+    setDrawerText('drawer-duration', formatDuration(summary.durationSec));
+    setDrawerText('drawer-score-count', summary.scoreCount ?? 0);
+    const camera = session.virtualCamera;
+    setDrawerText('drawer-camera', camera?.flagged ? `Detected${camera.label ? ` · ${camera.label}` : ''}` : 'Not detected');
+    const challenges = Array.isArray(data.challenges) ? data.challenges : [];
+    const challengeCounts = challenges.reduce((counts, challenge) => {
+      const result = ['pass', 'fail', 'timeout'].includes(challenge.result) ? challenge.result : 'other';
+      counts[result] = (counts[result] || 0) + 1;
+      return counts;
+    }, {});
+    setDrawerText('drawer-challenges', challenges.length ? `${challenges.length} · ${challengeCounts.pass || 0} pass, ${challengeCounts.fail || 0} fail, ${challengeCounts.timeout || 0} timeout` : 'None recorded');
+    const reasonList = document.querySelector('#drawer-reasons');
+    const reasons = Array.isArray(data.reasonCounts) ? data.reasonCounts : [];
+    if (reasonList) {
+      const items = reasons.map((reason) => {
+        const item = document.createElement('li');
+        item.textContent = `${reason.text || 'Risk signal'} · ${Number(reason.count) || 0}`;
+        return item;
+      });
+      if (!items.length) {
+        const item = document.createElement('li');
+        item.textContent = 'No risk signals were recorded.';
+        items.push(item);
+      }
+      reasonList.replaceChildren(...items);
+    }
+    const feedback = data.feedback;
+    setDrawerText('drawer-feedback', feedback ? [feedback.verdict, feedback.note].filter(Boolean).join(' · ') : 'No analyst feedback recorded.');
+    document.querySelector('#drawer-full-record').href = `/dashboard/sessions/${encodeURIComponent(roomId)}`;
+    document.querySelector('#drawer-report').href = `/api/sessions/${encodeURIComponent(roomId)}/report.pdf`;
+    drawerMessage.textContent = 'Session details loaded.';
+  } catch (error) {
+    drawerMessage.textContent = error.message || 'Could not load this session.';
+  }
+}
+
+function closeSessionDrawer() {
+  if (!sessionDrawer || sessionDrawer.hidden) return;
+  sessionDrawer.hidden = true;
+  document.body.classList.remove('drawer-open');
+  if (drawerReturnFocus?.isConnected) drawerReturnFocus.focus();
 }
 
 async function loadSessions() {
@@ -144,6 +222,23 @@ labelFilter.addEventListener('change', () => { currentPage = 1; loadSessions().c
 decisionFilter.addEventListener('change', () => { currentPage = 1; loadSessions().catch(() => {}); });
 previousButton.addEventListener('click', () => { if (currentPage > 1) { currentPage -= 1; loadSessions().catch(() => {}); } });
 nextButton.addEventListener('click', () => { if (currentPage < totalPages) { currentPage += 1; loadSessions().catch(() => {}); } });
+tableBody.addEventListener('click', (event) => {
+  const link = event.target.closest('.table-view-link');
+  if (!link) return;
+  event.preventDefault();
+  const roomId = decodeURIComponent(new URL(link.href).pathname.split('/').pop());
+  openSessionDrawer(roomId, link).catch(() => {});
+});
+sessionDrawer?.addEventListener('click', (event) => { if (event.target.closest('[data-close-drawer]')) closeSessionDrawer(); });
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeSessionDrawer(); });
+document.querySelectorAll('.queue-filter').forEach((button) => {
+  button.addEventListener('click', () => {
+    currentPage = 1;
+    labelFilter.value = button.dataset.riskFilter || 'all';
+    decisionFilter.value = button.dataset.decisionFilter || 'all';
+    loadSessions().catch(() => {});
+  });
+});
 
 refreshDashboard();
 window.setInterval(refreshDashboard, 10000);

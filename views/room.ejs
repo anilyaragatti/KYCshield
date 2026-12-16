@@ -1,80 +1,16 @@
 <% layout('/layout/boilerplate') -%>
-<main id="room-page" class="room-page" data-frame-interval-ms="<%= frameIntervalMs %>" data-verifier-token="<%= verifierToken %>">
-  <header class="room-heading">
-    <div><p class="eyebrow">LIVE VERIFICATION</p><h1>Video call</h1></div>
-    <div class="room-meta"><span>Room <strong id="room-id"><%= roomId %></strong></span><span id="call-timer">00:00</span></div>
-  </header>
-  <div class="room-layout">
-    <section class="video-column">
-      <div class="remote-frame">
-        <video id="remote-video" autoplay playsinline></video>
-        <div class="call-overlay">
-          <span id="status-chip" class="status-chip">Waiting for customer</span>
-          <span id="latency-chip" class="info-chip">Latency -- ms</span>
-          <span id="camera-flag" class="info-chip camera-flag" hidden></span>
-        </div>
-        <div id="remote-placeholder" class="video-placeholder">Customer video will appear here</div>
-      </div>
-      <div class="video-footer">
-        <div class="local-preview"><video id="local-video" autoplay playsinline muted></video><span>You</span></div>
-        <div class="media-controls">
-          <p id="call-message" class="call-message" role="status" aria-live="polite">Requesting camera and microphone…</p>
-          <button id="retry-media-btn" class="button button-secondary" type="button" hidden>Retry camera and microphone</button>
-          <div class="analysis-controls">
-            <button id="analysis-toggle-btn" class="button button-primary" type="button">Start analysis</button>
-            <p id="analysis-status" class="analysis-status" role="status" aria-live="polite">Analysis is stopped</p>
-            <span id="mode-chip" class="analysis-chip mode-chip">Waiting for detector</span>
-            <span id="detector-chip" class="analysis-chip detector-chip detector-offline">Detector offline</span>
-          </div>
-        </div>
-      </div>
+<main id="room-page" class="verification-room" data-frame-interval-ms="<%= frameIntervalMs %>" data-verifier-token="<%= verifierToken %>">
+  <header class="room-header"><div class="room-title"><p class="eyebrow"><span>LIVE SESSION</span><i>/</i> VIDEO KYC</p><h1>Identity review</h1></div><div class="room-meta"><div class="meta-pill"><span>ROOM</span><strong id="room-id"><%= roomId %></strong><button id="copy-room-id-btn" type="button" aria-label="Copy room ID">⧉</button></div><div class="meta-pill"><span>TIME</span><strong id="call-timer">00:00</strong></div></div></header>
+  <div class="room-grid">
+    <section class="room-stage-column"><section class="video-stage panel"><video id="remote-video" autoplay playsinline></video><div class="stage-shade" aria-hidden="true"></div><div class="stage-topline"><span class="connection-pill"><i class="status-orb"></i><span id="status-chip">Waiting for customer</span></span><span id="latency-chip" class="mono-pill">Latency -- ms</span></div><span id="camera-flag" class="camera-alert" hidden></span><div id="remote-placeholder" class="video-wait-state"><span class="wait-orbit" aria-hidden="true"><i></i></span><strong>Waiting for customer video</strong><small>The live feed will appear after they join.</small></div><div class="video-caption"><span class="status-orb"></span> CUSTOMER FEED <i>/</i> WEBRTC</div><div class="local-preview"><video id="local-video" autoplay playsinline muted></video><span>You</span></div></section>
+      <section class="call-console panel"><div class="call-console-cell media-cell"><span class="console-label">YOUR MEDIA</span><p id="call-message" class="call-message" role="status" aria-live="polite">Requesting camera and microphone…</p><button id="retry-media-btn" class="text-link" type="button" hidden>Retry camera &amp; microphone</button></div><div class="call-console-cell analysis-cell"><span class="console-label">LIVE ANALYSIS</span><div class="analysis-controls"><button id="analysis-toggle-btn" class="button button-primary" type="button">Start analysis</button><p id="analysis-status" class="analysis-status" role="status" aria-live="polite">Analysis is stopped</p></div></div><div class="call-console-cell detector-cell"><span class="console-label">DETECTOR</span><div class="detector-stack"><span id="mode-chip" class="telemetry-chip mode-chip">Waiting for detector</span><span id="detector-chip" class="telemetry-chip detector-chip detector-offline">Waiting for detector</span></div></div></section>
     </section>
-    <aside class="card risk-card">
-      <p class="eyebrow">LIVE RISK REVIEW</p>
-      <div class="risk-gauge" role="img" aria-label="Risk score">
-        <svg viewBox="0 0 200 115" aria-hidden="true">
-          <path class="risk-gauge-track" d="M 20 100 A 80 80 0 0 1 180 100"></path>
-          <path id="risk-gauge-arc" class="risk-gauge-arc low" d="M 20 100 A 80 80 0 0 1 180 100"></path>
-        </svg>
-        <span id="risk-gauge-value">--</span>
-      </div>
-      <p id="risk-label" class="risk-label">Waiting for data</p>
-      <section class="reasons-section"><h2>Risk signals</h2><ul id="reasons-list"><li>Reasons will appear here</li></ul></section>
-      <p id="decision-message" class="decision-message" role="status" aria-live="polite"></p>
-      <div class="decision-actions">
-        <button id="approve-btn" class="button button-outline" type="button">Approve</button>
-        <button id="reject-btn" class="button button-primary" type="button">Reject</button>
-      </div>
-      <section id="analyst-feedback-card" class="analyst-feedback-card" hidden>
-        <p class="eyebrow">ANALYST FEEDBACK</p>
-        <h2>Help improve future reviews</h2>
-        <label for="feedback-note">Optional note</label>
-        <textarea id="feedback-note" maxlength="300" rows="3" placeholder="Add context (300 characters max)"></textarea>
-        <div class="feedback-actions">
-          <button id="feedback-fraud-btn" class="button button-primary" type="button">Mark fraud</button>
-          <button id="feedback-false-btn" class="button button-outline" type="button">False alarm</button>
-        </div>
-        <p id="feedback-message" class="analyst-message" role="status" aria-live="polite"></p>
-        <a id="view-session-link" class="view-session-link" href="/dashboard/sessions/<%= encodeURIComponent(roomId) %>">View session</a>
-      </section>
-      <button id="end-call-btn" class="button button-danger" type="button">End call</button>
-      <section class="card challenge-card" aria-labelledby="challenge-heading">
-        <p class="eyebrow">LIVENESS</p>
-        <h2 id="challenge-heading">Liveness check</h2>
-        <p id="challenge-status" class="challenge-status" role="status" aria-live="polite">Idle</p>
-        <p id="challenge-instruction" class="challenge-current-instruction" hidden></p>
-        <button id="challenge-btn" class="button button-secondary challenge-send" type="button">Send liveness challenge</button>
-        <div class="challenge-result-actions">
-          <button id="challenge-pass-btn" class="button button-outline" type="button" disabled>Pass</button>
-          <button id="challenge-fail-btn" class="button button-primary" type="button" disabled>Fail</button>
-        </div>
-        <h3>Challenge history</h3>
-        <ul id="challenge-history" class="challenge-history"><li class="challenge-empty">No challenges yet.</li></ul>
-      </section>
-    </aside>
+    <aside class="risk-inspector panel" aria-label="Risk and verification controls"><header class="inspector-header"><div><p class="eyebrow">SESSION INTELLIGENCE</p><h2>Live risk review</h2></div><span class="inspector-live"><i></i> STREAMING</span></header><div class="inspector-scroll">
+      <section class="inspector-card risk-card"><div class="inspector-card-head"><div><p class="eyebrow">RISK SCORE</p><h3>Current assessment</h3></div><span class="telemetry-mark">AI</span></div><div class="gauge-layout"><div class="risk-gauge" role="img" aria-label="Risk score"><svg viewBox="0 0 200 115" aria-hidden="true"><path class="risk-gauge-track" d="M 20 100 A 80 80 0 0 1 180 100"></path><path id="risk-gauge-arc" class="risk-gauge-arc low" d="M 20 100 A 80 80 0 0 1 180 100"></path></svg><span id="risk-gauge-value">--</span></div><div class="risk-copy"><span class="console-label">SESSION LABEL</span><p id="risk-label" class="risk-label">Waiting for data</p></div></div></section>
+      <section class="inspector-card signals-card"><div class="inspector-card-head"><div><p class="eyebrow">SIGNAL FEED</p><h3>Risk signals</h3></div><span class="feed-indicator">LIVE</span></div><ul id="reasons-list" class="signal-feed"><li>Reasons will appear here</li></ul></section>
+      <section class="inspector-card liveness-card"><div class="inspector-card-head"><div><p class="eyebrow">PRESENCE CHECK</p><h3>Liveness check</h3><p class="module-caption">Confirm the customer is present.</p></div><span class="liveness-orbit" aria-hidden="true"><i></i></span></div><p id="challenge-status" class="challenge-status" role="status" aria-live="polite">Idle</p><p id="challenge-instruction" class="challenge-instruction" hidden></p><button id="challenge-btn" class="button button-secondary" type="button">Send challenge</button><div class="challenge-result-actions"><button id="challenge-pass-btn" class="button button-safe" type="button" disabled>Pass</button><button id="challenge-fail-btn" class="button button-danger" type="button" disabled>Fail</button></div><div class="challenge-history-wrap"><span class="console-label">RECENT CHALLENGES</span><ul id="challenge-history" class="challenge-history"><li class="challenge-empty">No challenges yet.</li></ul></div></section>
+      <section id="analyst-feedback-card" class="inspector-card feedback-card" hidden><div class="inspector-card-head"><div><p class="eyebrow">HUMAN REVIEW</p><h3>Analyst feedback</h3></div></div><label for="feedback-note">Optional note</label><textarea id="feedback-note" maxlength="300" rows="3" placeholder="Add context for this decision"></textarea><div class="feedback-actions"><button id="feedback-fraud-btn" class="button button-danger" type="button">Mark fraud</button><button id="feedback-false-btn" class="button button-soft" type="button">False alarm</button></div><p id="feedback-message" class="dashboard-feedback" role="status" aria-live="polite"></p><a id="view-session-link" class="text-link" href="/dashboard/sessions/<%= encodeURIComponent(roomId) %>">View session audit <span aria-hidden="true">↗</span></a></section>
+    </div><footer class="decision-dock"><p id="decision-message" class="decision-message" role="status" aria-live="polite"></p><div class="decision-actions"><button id="approve-btn" class="button button-safe" type="button">Approve</button><button id="reject-btn" class="button button-danger" type="button">Reject</button></div><button id="end-call-btn" class="end-session-button" type="button"><span></span> End call</button></footer></aside>
   </div>
 </main>
-<script src="/socket.io/socket.io.js" defer></script>
-<script src="/js/webrtc.js" defer></script>
-<script src="/js/room.js" defer></script>
-<script src="/js/detection.js" defer></script>
+<script src="/socket.io/socket.io.js" defer></script><script src="/js/webrtc.js" defer></script><script src="/js/room.js" defer></script><script src="/js/detection.js" defer></script>
