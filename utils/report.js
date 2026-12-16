@@ -49,7 +49,7 @@ function drawTimeline(doc, points) {
   doc.y = bottom + 18;
 }
 
-function buildAuditReport({ session, summary, timeline, reasonCounts, feedback }) {
+function buildAuditReport({ session, customerName, summary, timeline, reasonCounts, feedback }) {
   const doc = new PDFDocument({ size: 'A4', margins: { top: 48, right: 48, bottom: 55, left: 48 }, info: { Title: 'KYCShield Audit Report', Author: 'KYCShield' } });
 
   const drawFooter = () => {
@@ -83,6 +83,9 @@ function buildAuditReport({ session, summary, timeline, reasonCounts, feedback }
     ['Score count', String(summary.scoreCount || 0)],
     ['Virtual camera', session.virtualCamera?.flagged ? `Detected (${session.virtualCamera.label || 'label unavailable'})` : 'Not detected']
   ];
+  if (typeof customerName === 'string' && customerName.trim()) {
+    metrics.splice(1, 0, ['Customer', customerName.trim()]);
+  }
   const metricsTop = doc.y;
   metrics.forEach(([label, value], index) => {
     const column = index % 2;
@@ -92,7 +95,7 @@ function buildAuditReport({ session, summary, timeline, reasonCounts, feedback }
     doc.fillColor(MUTED).font('Helvetica').fontSize(8).text(label.toUpperCase(), x, y, { width: 220 });
     doc.fillColor(NAVY).font('Helvetica-Bold').fontSize(10).text(String(value), x, y + 12, { width: 220, height: 24, ellipsis: true });
   });
-  doc.y = metricsTop + 5 * 43 + 10;
+  doc.y = metricsTop + Math.ceil(metrics.length / 2) * 43 + 10;
 
   if (summary.mockUsed) {
     doc.roundedRect(PAGE_LEFT, doc.y, PAGE_RIGHT - PAGE_LEFT, 42, 6).fill(RUST);

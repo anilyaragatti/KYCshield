@@ -47,11 +47,21 @@ function makeChip(text, className) {
 
 function makeSessionRow(session) {
   const row = document.createElement('tr');
-  const shortId = document.createElement('strong');
-  shortId.className = 'table-session-id';
-  shortId.textContent = session.roomId ? session.roomId.slice(0, 8) : '—';
   const sessionCell = document.createElement('td');
-  sessionCell.append(shortId);
+  const customerName = typeof session.customerName === 'string' ? session.customerName.trim() : '';
+  if (customerName) {
+    const customer = document.createElement('strong');
+    customer.textContent = customerName;
+    const shortId = document.createElement('span');
+    shortId.className = 'table-session-id';
+    shortId.textContent = session.roomId ? ` · ${session.roomId.slice(0, 8)}` : '';
+    sessionCell.append(customer, shortId);
+  } else {
+    const shortId = document.createElement('strong');
+    shortId.className = 'table-session-id';
+    shortId.textContent = session.roomId ? session.roomId.slice(0, 8) : '—';
+    sessionCell.append(shortId);
+  }
   if (session.mockUsed) {
     const mock = document.createElement('span');
     mock.className = 'mock-tag';

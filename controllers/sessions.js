@@ -10,11 +10,12 @@ async function index(req, res) {
   const sessions = await Session.find()
     .sort({ createdAt: -1 })
     .limit(5)
-    .select('roomId decision createdAt -_id')
+    .select('roomId customerName decision createdAt -_id')
     .lean();
 
-  res.json(sessions.map(({ roomId, decision, createdAt }) => ({
+  res.json(sessions.map(({ roomId, customerName, decision, createdAt }) => ({
     roomId: roomId.slice(0, 6),
+    customerName: customerName || '',
     decision,
     createdAt
   })));
@@ -59,7 +60,7 @@ async function saveFeedback(req, res) {
 async function reportPdf(req, res) {
   const { roomId } = req.validatedParams;
   const session = await Session.findOne({ roomId })
-    .select('roomId startedAt endedAt decision virtualCamera challenges summary createdAt')
+    .select('roomId customerName startedAt endedAt decision virtualCamera challenges summary createdAt')
     .lean();
   if (!session) throw new ExpressError(404, 'Session not found.');
   const summary = await recomputeSessionSummary(roomId);
@@ -70,6 +71,7 @@ async function reportPdf(req, res) {
 
   const doc = buildAuditReport({
     session,
+    customerName: session.customerName || '',
     summary: summary || session.summary || {},
     timeline: analytics.timeline,
     reasonCounts: analytics.reasonCounts,

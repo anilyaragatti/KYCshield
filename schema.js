@@ -8,7 +8,7 @@ const contact = Joi.string().trim().max(254).required().custom((value, helpers) 
   return helpers.error('any.invalid');
 }).messages({ 'any.invalid': 'Enter a valid email address or phone number.' });
 
-const inviteSchema = Joi.object({ contact });
+const inviteSchema = Joi.object({ contact, customerName: Joi.string().trim().max(80).allow('').default('') });
 const decisionSchema = Joi.object({
   decision: Joi.string().valid('approved', 'rejected').required()
 });

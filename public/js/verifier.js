@@ -1,4 +1,5 @@
 const form = document.querySelector('#invite-form');
+const customerNameInput = document.querySelector('#customer-name-input');
 const contactInput = document.querySelector('#contact-input');
 const sendButton = document.querySelector('#send-btn');
 const formMessage = document.querySelector('#form-message');
@@ -20,7 +21,7 @@ form.addEventListener('submit', async (event) => {
     const response = await fetch('/api/invites', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ contact: contactInput.value })
+      body: JSON.stringify({ contact: contactInput.value, customerName: customerNameInput.value })
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Could not create invite.');
@@ -72,11 +73,21 @@ async function loadSessions() {
       const meta = document.createElement('div');
       const room = document.createElement('div');
       room.className = 'session-room';
-      room.textContent = `Room ${session.roomId}`;
+      const customerName = typeof session.customerName === 'string' ? session.customerName.trim() : '';
+      if (customerName) {
+        room.textContent = customerName;
+        const roomId = document.createElement('div');
+        roomId.className = 'session-time';
+        roomId.textContent = `Room ${session.roomId}`;
+        meta.append(room, roomId);
+      } else {
+        room.textContent = `Room ${session.roomId}`;
+        meta.append(room);
+      }
       const time = document.createElement('div');
       time.className = 'session-time';
       time.textContent = new Date(session.createdAt).toLocaleString();
-      meta.append(room, time);
+      meta.append(time);
       const decision = document.createElement('span');
       decision.className = `decision ${session.decision}`;
       decision.textContent = session.decision;

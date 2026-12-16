@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 
 const sessionSchema = new mongoose.Schema({
   roomId: { type: String, required: true, index: true },
+  customerName: { type: String, trim: true, maxlength: 80, default: '' },
   inviteToken: { type: String, required: true },
   startedAt: { type: Date, default: null },
   endedAt: { type: Date, default: null },

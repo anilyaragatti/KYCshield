@@ -1,6 +1,7 @@
 const sessionPage = document.querySelector('#session-page');
 const roomId = sessionPage.dataset.roomId;
 const sessionMessage = document.querySelector('#session-message');
+const sessionCustomerName = document.querySelector('#session-customer-name');
 const feedbackMessage = document.querySelector('#feedback-message');
 const feedbackNote = document.querySelector('#feedback-note');
 const feedbackFraudButton = document.querySelector('#feedback-fraud-btn');
@@ -131,6 +132,9 @@ function showFeedback(feedback) {
 
 function renderSession(data) {
   const summary = data.summary || {};
+  const customerName = typeof data.session?.customerName === 'string' ? data.session.customerName.trim() : '';
+  sessionCustomerName.textContent = customerName;
+  sessionCustomerName.hidden = !customerName;
   setText('#detail-peak-risk', summary.peakRisk == null ? '—' : `${Math.round(summary.peakRisk)} / 100`);
   setText('#detail-average-risk', summary.avgRisk == null ? '—' : `${Math.round(summary.avgRisk)} / 100`);
   setText('#detail-final-label', summary.finalLabel || 'Waiting for data');

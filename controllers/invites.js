@@ -29,7 +29,7 @@ async function sendInviteEmail(to, link) {
 }
 
 async function create(req, res) {
-  const { contact } = req.validatedBody;
+  const { contact, customerName } = req.validatedBody;
   const { contactType, digits } = identifyContact(contact);
   const ttlMinutes = Number.parseInt(process.env.INVITE_TTL_MINUTES, 10) || 15;
   const token = crypto.randomBytes(24).toString('hex');
@@ -39,11 +39,12 @@ async function create(req, res) {
   const invite = await new Invite({
     token,
     roomId,
+    customerName,
     contact,
     contactType,
     expiresAt
   }).save();
-  await new Session({ roomId, inviteToken: token }).save();
+  await new Session({ roomId, inviteToken: token, customerName }).save();
 
   const baseUrl = (process.env.PUBLIC_BASE_URL || 'http://localhost:1009').replace(/\/$/, '');
   const link = `${baseUrl}/join/${token}`;

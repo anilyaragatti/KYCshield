@@ -102,6 +102,7 @@ async function sessions(req, res) {
             $project: {
               _id: 0,
               roomId: 1,
+              customerName: 1,
               startedAt: 1,
               durationSec: { $ifNull: ['$summary.durationSec', 0] },
               peakRisk: '$summary.peakRisk',
@@ -134,7 +135,7 @@ async function sessionDetail(req, res) {
   const { roomId } = req.validatedParams;
   const summary = await recomputeSessionSummary(roomId);
   const session = await Session.findOne({ roomId })
-    .select('roomId startedAt endedAt decision virtualCamera challenges summary createdAt')
+    .select('roomId customerName startedAt endedAt decision virtualCamera challenges summary createdAt')
     .lean();
   if (!session) throw new ExpressError(404, 'Session not found.');
   const [analytics, feedback] = await Promise.all([
@@ -144,6 +145,7 @@ async function sessionDetail(req, res) {
   res.json({
     session: {
       roomId: session.roomId,
+      customerName: session.customerName || '',
       startedAt: session.startedAt,
       endedAt: session.endedAt,
       decision: session.decision,
